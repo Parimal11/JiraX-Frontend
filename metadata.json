@@ -1,0 +1,7 @@
+{
+  "name": "JiraX AI",
+  "description": "An AI-powered issue management system for GitHub repositories, featuring autopilot issue resolution, sprint planning, and visual bug analysis.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
