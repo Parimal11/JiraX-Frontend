@@ -28,38 +28,17 @@ export const analyzeIssue = async (issue: any) => {
 };
 
 export const planSprint = async (issues: any[], team: any[]) => {
-  const ai = getGeminiClient();
-  const prompt = `Create a sprint plan for this team:\nTeam: ${JSON.stringify(team.map(t => t.login))}\n\nIssues: ${JSON.stringify(issues.map(i => ({ title: i.title, body: i.body })))}\n\nBalance the load across team members. Return a JSON structure.`;
-  
-  const response = await ai.models.generateContent({
-    model: 'gemini-3-flash-preview',
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          sprint_name: { type: Type.STRING },
-          assignments: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                member: { type: Type.STRING },
-                issue_titles: { type: Type.ARRAY, items: { type: Type.STRING } }
-              },
-              required: ["member", "issue_titles"]
-            }
-          },
-          health_score: { type: Type.NUMBER },
-          summary: { type: Type.STRING }
-        },
-        required: ["sprint_name", "assignments", "health_score", "summary"]
-      }
-    }
+  const response = await fetch(`${API_BASE_URL}/ai/sprint-plan`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ 
+      team: team.map(t => t.login), 
+      issues: issues.map(i => ({ title: i.title, body: i.body })) 
+    })
   });
-  
-  return JSON.parse(response.text || "{}");
+
+  if (!response.ok) throw new Error("Backend failed to plan sprint");
+  return await response.json();
 };
 
 export const analyzeVisualBug = async (base64Image: string) => {
